@@ -1,4 +1,4 @@
-const STATIC_CACHE = "fake-notif-static-v2";
+const STATIC_CACHE = "fake-notif-static-v3";
 const ASSET_CACHE = "fake-notif-assets-v1";
 const LOGO_PATH = "/uploaded-logo";
 
