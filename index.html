@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Fake Notif 🔔</title>
+<meta name="theme-color" content="#0f1419" />
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="icons/icon-192.svg" />
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0f1419;
+    --card: #16202a;
+    --border: #2f3944;
+    --text: #e7e9ea;
+    --muted: #8b98a5;
+    --accent: #1d9bf0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px 60px;
+  }
+  main { width: 100%; max-width: 420px; }
+  h1 {
+    font-size: 20px;
+    text-align: center;
+    margin: 8px 0 4px;
+  }
+  p.subtitle {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0 0 24px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--muted);
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    background: #0f1419;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    margin-bottom: 14px;
+    resize: none;
+  }
+  textarea { min-height: 70px; }
+  .avatar-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 4px;
+  }
+  .avatar-preview {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #263340 center/cover no-repeat;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+  .file-btn {
+    background: #1c2733;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .preset-chip {
+    background: #1c2733;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .preset-chip:active { background: #263340; }
+
+  /* Notification preview (fake, always visible) */
+  .notif-preview {
+    display: flex;
+    gap: 10px;
+    background: #1c2733;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    align-items: flex-start;
+  }
+  .notif-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #263340 center/cover no-repeat;
+    flex-shrink: 0;
+  }
+  .notif-text { min-width: 0; flex: 1; }
+  .notif-title { font-size: 13px; font-weight: 700; display: flex; justify-content: space-between; gap: 8px; }
+  .notif-app { color: var(--muted); font-weight: 400; }
+  .notif-body { font-size: 13px; color: #d6d9db; margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  button#send {
+    width: 100%;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 14px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button#send:active { opacity: 0.85; }
+  #status {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 10px;
+    min-height: 16px;
+  }
+  #install-btn {
+    display: none;
+    width: 100%;
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔔 Fake Notif</h1>
+  <p class="subtitle">Compose une fausse notif et déclenche-la sur ce téléphone.</p>
+
+  <button id="install-btn">📲 Installer l'app sur l'écran d'accueil</button>
+
+  <div class="card">
+    <label>Nom de l'app / expéditeur</label>
+    <input type="text" id="sender" value="X" maxlength="40" />
+
+    <div class="presets" id="presets"></div>
+  </div>
+
+  <div class="card">
+    <label>Logo (icône de la notif)</label>
+    <div class="avatar-row">
+      <div class="avatar-preview" id="avatar-preview"></div>
+      <label class="file-btn" for="logo-input">Choisir une image</label>
+      <input type="file" id="logo-input" accept="image/*" style="display:none" />
+    </div>
+  </div>
+
+  <div class="card">
+    <label>Titre de la notif</label>
+    <input type="text" id="title" value="Kylian Mbappé" maxlength="60" />
+
+    <label>Message</label>
+    <textarea id="body" maxlength="200">t'as vu le match hier ?? 👀</textarea>
+  </div>
+
+  <div class="card">
+    <label>Aperçu</label>
+    <div class="notif-preview">
+      <div class="notif-icon" id="notif-icon"></div>
+      <div class="notif-text">
+        <div class="notif-title">
+          <span id="preview-title">Kylian Mbappé</span>
+          <span class="notif-app" id="preview-app">X · maintenant</span>
+        </div>
+        <div class="notif-body" id="preview-body">t'as vu le match hier ?? 👀</div>
+      </div>
+    </div>
+  </div>
+
+  <button id="send">Envoyer la notif 🚀</button>
+  <div id="status"></div>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
